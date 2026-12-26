@@ -1,5 +1,8 @@
 // Mude este número a CADA publicação nova no GitHub (v3 -> v4 -> v5...)
-const CACHE_NAME = 'digitahinos-trompete-v9';
+const CACHE_NAME = 'digitahinos-trompete-v10';
+// Audios do trompete baixados pelo botao "Baixar audios para usar offline" (index.html).
+// Cache separado e preservado nas atualizacoes do app: nao apagar no activate.
+const AUDIO_CACHE = 'digitahinos-trompete-audios-v1';
 const CORE = ['./', './index.html', './manifest.json', './pro-config.js'];
 const EXTRA = [
   './icon-192x192.png', './icon-512x512.png', './apple-touch-icon.png', './favicon-32x32.png',
@@ -25,7 +28,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME && k !== AUDIO_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -34,15 +37,27 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Servidor de licenças (Apps Script): nunca interceptar nem guardar em cache
+  if (url.hostname.endsWith('google.com') || url.hostname.endsWith('googleusercontent.com')) return;
 
-  // Amostras do piano (Salamander): cache primeiro. Baixa uma vez e depois toca rápido e até offline.
-  if (url.hostname === 'tonejs.github.io' || (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/Tonejs/audio'))) {
+  // Amostras do trompete (tonejs-instruments, fonte principal e espelho): cache primeiro,
+  // no cache de áudios preservado. Baixa uma vez e depois toca rápido e até offline.
+  if (url.hostname === 'nbrosowsky.github.io' || (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/nbrosowsky/tonejs-instruments'))) {
     event.respondWith(
       caches.match(req).then(cached => cached || fetch(req).then(res => {
-        if (res && (res.status === 200 || res.type === 'opaque')) { const c = res.clone(); caches.open(CACHE_NAME).then(ca => ca.put(req, c)); }
+        if (res && (res.status === 200 || res.type === 'opaque')) { const c = res.clone(); caches.open(AUDIO_CACHE).then(ca => ca.put(req, c)); }
         return res;
       }))
     );
+    return;
+  }
+
+  // Hinos (.mxl): cache primeiro — abriu uma vez, toca offline depois
+  if (url.origin === self.location.origin && /\.mxl$/.test(url.pathname)) {
+    event.respondWith(caches.match(req).then(cached => cached || fetch(req).then(res => {
+      if (res && res.status === 200) { const c = res.clone(); caches.open(CACHE_NAME).then(ca => ca.put(req, c)); }
+      return res;
+    })));
     return;
   }
 

@@ -9,3 +9,8 @@ Visualizador MIDI com trompete animado (Si♭ ou Dó) (3 pistões, tabela de dig
 
 ## Partitura ao vivo e repetições
 A partitura que acompanha a música mostra o desenho dos pistões sob as notas. A ordem de execução respeita repetições e casas 1.2./3., inclusive a última nota antes do coro (ex.: hino 61).
+
+## Modo leve e offline
+- **Modo leve ⚡**: liga sozinho em celular fraco (memória ≤ 2 GB ou ≤ 4 núcleos), pelo botão ⚡ no topo ou com `?lite=1` no endereço (`?lite=0` desliga naquela visita). Desliga animações/sombras/backdrop-filter, limita a resolução do desenho (DPR ≤ 1,5), tira o reverb e anima a ~30 quadros/s.
+- **Áudios offline**: o botão "⬇ Baixar áudios para usar offline" (topo e tela inicial) pré-baixa os 11 áudios do trompete (~1,5 MB) para o Cache Storage, com progresso; eles ficam num cache separado, preservado quando o app atualiza. Cada hino aberto também fica guardado para tocar offline depois.
+- **Partitura**: no modo grátis, só o primeiro sistema da partitura do hino fica nítido; o restante fica desfocado com cadeado (🔒) e abre o aviso do Pro — igual ao Violino. Quem pagou o Pro vê a partitura inteira.
